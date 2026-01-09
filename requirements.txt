@@ -1,0 +1,3 @@
+flask
+numpy
+# opencv-python-headless # Optional if we were doing real video

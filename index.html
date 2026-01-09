@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Traffic Control</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <!-- Placeholder for icons if needed, using text icons mainly -->
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <span class="icon">🚦</span>
+                <h1>Smart AI Traffic Manager</h1>
+            </div>
+            <div class="status-badge" id="system-status-badge">
+                <span class="status-dot"></span>
+                <span id="system-status-text">System Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main>
+            <!-- Traffic Visualization (Center) -->
+            <section class="traffic-visualizer panel glass">
+                <h2>Live Intersection Status</h2>
+
+                <div class="intersection-grid">
+                    <!-- North -->
+                    <div class="lane north">
+                        <div class="signal-box" id="signal-north">
+                            <div class="light red"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                        <div class="lane-info">
+                            <span class="lane-label">NORTH</span>
+                            <div class="density-meter">
+                                <div class="fill" id="density-north" style="width: 0%"></div>
+                            </div>
+                            <span class="density-val" id="val-north">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- West -->
+                    <div class="lane west">
+                        <div class="signal-box horizontal" id="signal-west">
+                            <div class="light red"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                        <div class="lane-info horizontal">
+                            <span class="lane-label">WEST</span>
+                            <div class="density-meter">
+                                <div class="fill" id="density-west" style="width: 0%"></div>
+                            </div>
+                            <span class="density-val" id="val-west">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Center Intersection -->
+                    <div class="center-cross">
+                        <div class="car-animation"></div>
+                    </div>
+
+                    <!-- East -->
+                    <div class="lane east">
+                        <div class="signal-box horizontal" id="signal-east">
+                            <div class="light red"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                        <div class="lane-info horizontal right">
+                            <span class="lane-label">EAST</span>
+                            <div class="density-meter">
+                                <div class="fill" id="density-east" style="width: 0%"></div>
+                            </div>
+                            <span class="density-val" id="val-east">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- South -->
+                    <div class="lane south">
+                        <div class="signal-box" id="signal-south">
+                            <div class="light red"></div>
+                            <div class="light yellow"></div>
+                            <div class="light green"></div>
+                        </div>
+                        <div class="lane-info">
+                            <span class="lane-label">SOUTH</span>
+                            <div class="density-meter">
+                                <div class="fill" id="density-south" style="width: 0%"></div>
+                            </div>
+                            <span class="density-val" id="val-south">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Panel (Right/Bottom) -->
+            <aside class="controls panel glass">
+                <h2>Control Center</h2>
+
+                <div class="control-group">
+                    <h3>Simulation</h3>
+                    <div class="btn-row">
+                        <button id="btn-start" class="btn primary">▶ Start Simulation</button>
+                        <button id="btn-stop" class="btn danger">⏸ Stop</button>
+                        <button id="btn-reset" class="btn warning">🔁 Reset</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Modes</h3>
+                    <div class="btn-row">
+                        <button id="btn-manual" class="btn secondary active-mode">Manual Mode</button>
+                        <button id="btn-ai" class="btn secondary">🤖 AI Adaptive</button>
+                    </div>
+                    <button id="btn-emergency" class="btn critical full-width">🚑 EMERGENCY MODE: OFF</button>
+                </div>
+
+                <div class="control-group manual-controls" id="manual-controls">
+                    <h3>Manual Override</h3>
+                    <div class="grid-2x2">
+                        <button class="btn small" onclick="manualSwitch('North')">Force North</button>
+                        <button class="btn small" onclick="manualSwitch('South')">Force South</button>
+                        <button class="btn small" onclick="manualSwitch('East')">Force East</button>
+                        <button class="btn small" onclick="manualSwitch('West')">Force West</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Data View</h3>
+                    <div class="stats-display">
+                        <div class="stat-item">
+                            <span class="label">Current Green:</span>
+                            <span class="value" id="stat-green">None</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Step Time:</span>
+                            <span class="value" id="stat-time">0s</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Mode:</span>
+                            <span class="value" id="stat-mode">Manual</span>
+                        </div>
+                    </div>
+                    <!-- The requested 'extra' buttons can just call the update function or show an alert -->
+                    <!-- They are implicitly covered by the UI updating, but I will add explicit buttons if needed by prompt -->
+                    <button id="btn-refresh-density" class="btn outline full-width">📊 Refresh Density View</button>
+                    <button id="btn-view-signals" class="btn outline full-width">🚦 View Signal Log</button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
